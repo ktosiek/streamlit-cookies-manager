@@ -1,23 +1,80 @@
 [tool.poetry]
 name = "streamlit-cookies-manager"
-version = "0.2.0"
+version = "0.2.1"
 description = "Access and save cookies from Streamlit"
-authors = ["Tomasz Kontusz <tomasz.kontusz@gmail.com>"]
+authors = ["Solar leb"]
 license = "Apache-2.0"
-
 readme = "README.md"
-
 include = [
-    "streamlit_cookies_manager/build/**/*",
+  { path = "streamlit_cookies_manager/build", format = "wheel" },
+  { path = "streamlit_cookies_manager/build/**", format = "wheel" },
+  { path = "streamlit_cookies_manager/build", format = "sdist" },
+  { path = "streamlit_cookies_manager/build/**", format = "sdist" }
 ]
 
 [tool.poetry.dependencies]
-python = "^3.9"
-streamlit = ">=0.84"
-cryptography = "*"
+python = ">=3.13"
+streamlit = ">=1.33.0"
+cryptography = ">=41.0.0"
+pillow = "^10.0.0"
 
-[tool.poetry.dev-dependencies]
+[tool.poetry.group.dev.dependencies]
+black = "^24.8.0"
+ruff = "^0.6.9"
+mypy = "^1.11.2"
+pre-commit = "^3.8.0"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]
 build-backend = "poetry.core.masonry.api"
+
+# ------------------------------
+# Code quality tool configuration
+# ------------------------------
+
+[tool.black]
+line-length = 170
+target-version = ["py313"]
+
+[tool.ruff]
+line-length = 170
+target-version = "py313"
+extend-exclude = [
+  ".venv",
+  "dist",
+  "build",
+  "node_modules",
+  "streamlit_cookies_manager/build",
+  "example.py"
+]
+
+[tool.ruff.lint]
+# Enable all rules for maximum strictness.
+select = ["ALL"]
+preview = true
+ignore = [
+  # Keep public API names; don't force Error suffix renames
+  "N818",
+  # Respect project policy: don't add license headers automatically
+  "CPY001",
+  # Resolve conflicting pydocstyle rules by preferring D211 and D213
+  "D203",  # incorrect-blank-line-before-class
+  "D212",  # multi-line-summary-first-line
+]
+
+[tool.ruff.format]
+quote-style = "preserve"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "lf"
+
+[tool.mypy]
+python_version = "3.13"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+check_untyped_defs = false
+no_implicit_optional = true
+strict_optional = true
+ignore_missing_imports = true
+exclude = "(streamlit_cookies_manager/build|node_modules|dist|tests?)"
